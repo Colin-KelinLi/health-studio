@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Health Studio</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="brand"><span class="logo">✚</span> Health Studio</div>
+    <p class="tagline" data-text="tagline"></p>
+    <button id="language-button" type="button"></button>
+  </header>
+
+  <main>
+    <section class="panel" id="form-panel">
+      <h2 data-text="formTitle"></h2>
+      <form id="metrics-form" novalidate></form>
+      <p id="form-error" class="error" hidden></p>
+    </section>
+
+    <section class="panel" id="result-panel">
+      <h2 data-text="resultTitle"></h2>
+      <div id="result"><p class="muted" data-text="noResult"></p></div>
+    </section>
+
+    <section class="panel wide" id="history-panel">
+      <h2 data-text="historyTitle"></h2>
+      <div id="history"></div>
+    </section>
+  </main>
+
+  <footer data-text="disclaimer"></footer>
+  <script src="app.js"></script>
+</body>
+</html>

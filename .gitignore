@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+dist/
+# Health records are personal data. They never go in the repository.
+data/
+*.jsonl
+.claude/settings.local.json
