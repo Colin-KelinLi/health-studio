@@ -26,6 +26,14 @@ const TEXTS = {
     missing: "未填写、未计分：",
     columns: ["指标", "数值", "得分", "建议"],
     historyColumns: ["时间", "总分", "结论"],
+    errors: {
+      missing: () => "请填写此项",
+      greater_than_equal: (context) => `不能小于 ${context.ge}`,
+      less_than_equal: (context) => `不能大于 ${context.le}`,
+      int_from_float: () => "请填写整数",
+      blood_pressure_incomplete: () => "收缩压和舒张压请同时填写，或者都留空。",
+      blood_pressure_order: (context) => `收缩压（${context.systolic}）必须高于舒张压（${context.diastolic}）。`,
+    },
   },
   en: {
     tagline: "Enter your health metrics to see your sub-health risk",
@@ -50,6 +58,14 @@ const TEXTS = {
     missing: "Not entered, not scored: ",
     columns: ["Indicator", "Value", "Score", "Advice"],
     historyColumns: ["Time", "Score", "Result"],
+    errors: {
+      missing: () => "Enter a value",
+      greater_than_equal: (context) => `Must be ${context.ge} or more`,
+      less_than_equal: (context) => `Must be ${context.le} or less`,
+      int_from_float: () => "Enter a whole number",
+      blood_pressure_incomplete: () => "Enter both the systolic and the diastolic blood pressure, or leave both empty.",
+      blood_pressure_order: (context) => `The systolic blood pressure (${context.systolic}) must be higher than the diastolic blood pressure (${context.diastolic}).`,
+    },
   },
 };
 const LEVEL_CLASSES = { healthy: "good", mild_risk: "watch", sub_health: "risk", see_doctor: "risk" };
@@ -76,6 +92,10 @@ async function fetchJson(url, options) {
 function renderForm() {
   const form = document.getElementById("metrics-form");
   const enteredValues = Object.fromEntries(new FormData(form));
+  // The starting values: the person's last record. With no record, each required
+  // metric starts at its example, and an optional metric starts empty so that an
+  // invented measurement is never scored.
+  const lastMetrics = assessedRecords.at(-1)?.metrics;
   const required = new Set(metricsSchema.required);
   const fieldsByGroup = {};
   for (const [name, field] of Object.entries(metricsSchema.properties)) {
@@ -92,10 +112,12 @@ function renderForm() {
             const unit = language === "zh" ? field.unit_zh : field.unit;
             const hint = required.has(name) ? "" : ` <span class="optional">(${texts().optional})</span>`;
             const step = limits.type === "integer" ? 1 : 0.1;
+            const exampleValue = required.has(name) ? field.example : "";
+            const startValue = enteredValues[name] ?? (lastMetrics ? lastMetrics[name] : exampleValue);
             return `<label><span>${escapeHtml(title)}${unit ? ` (${escapeHtml(unit)})` : ""}${hint}</span>
               <input name="${name}" type="number" inputmode="decimal" step="${step}"
                 min="${limits.minimum}" max="${limits.maximum}" ${required.has(name) ? "required" : ""}
-                value="${escapeHtml(enteredValues[name] ?? "")}"></label>`;
+                placeholder="${field.example}" value="${escapeHtml(startValue ?? "")}"></label>`;
           })
           .join("");
         return `<fieldset><legend>${texts().groups[group]}</legend><div class="fields">${inputs}</div></fieldset>`;
@@ -226,7 +248,9 @@ async function submitMetrics(event) {
         .map((detail) => {
           const field = metricsSchema.properties[detail.loc[1]];
           const fieldTitle = field ? (language === "zh" ? field.title_zh : field.title) + ": " : "";
-          return fieldTitle + detail.msg;
+          // The server's text is English. Use the page's text for a known error type.
+          const translate = texts().errors[detail.type];
+          return fieldTitle + (translate ? translate(detail.ctx ?? {}) : detail.msg);
         })
         .join("\n")
     );

@@ -110,12 +110,12 @@ def test_missing_measurements_are_reported_and_do_not_lower_the_score():
 
 
 def test_half_a_blood_pressure_reading_is_refused():
-    with pytest.raises(ValidationError, match="give both values or neither"):
+    with pytest.raises(ValidationError, match="Enter both the systolic and the diastolic"):
         HealthMetrics(**(HEALTHY_VALUES | {"diastolic_mmhg": None}))
 
 
 def test_a_systolic_value_below_the_diastolic_value_is_refused():
-    with pytest.raises(ValidationError, match="must be higher than diastolic_mmhg"):
+    with pytest.raises(ValidationError, match="must be higher than the diastolic"):
         HealthMetrics(**(HEALTHY_VALUES | {"systolic_mmhg": 70, "diastolic_mmhg": 90}))
 
 

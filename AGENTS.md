@@ -39,7 +39,7 @@ Dependency direction: `metrics` ← `scoring` ← `server`; `metrics` ← `histo
 
 ## Rules of this app
 
-- **One schema.** The browser builds its form from the JSON schema of `HealthMetrics`. Add a label, a unit or a limit there only. A label of an indicator or a dimension is in `scoring.py` only.
+- **One schema.** The browser builds its form from the JSON schema of `HealthMetrics`. Add a label, a unit, a limit or an example value there only. An example is a starting value of the form, never a default of the model. The page translates a refusal by its error `type`; a new rule across fields raises a `PydanticCustomError` with its own type. A label of an indicator or a dimension is in `scoring.py` only.
 - **Store inputs, derive results.** The history holds the entered metrics and the time. The assessment is computed on each read.
 - **Health records are personal data.** They stay outside the repository (`~/.local/share/health-studio/`). Never commit a record, put one in a test fixture, a log, an issue or a PR, or send one to an outside service. Tests use invented values and `tmp_path`.
 - **The server has no login.** The default bind address is `127.0.0.1`. Do not change the default.

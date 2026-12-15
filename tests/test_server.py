@@ -49,3 +49,20 @@ def test_the_schema_gives_the_form_its_labels_and_limits(client):
     assert properties["height_cm"]["title_zh"] == "身高"
     assert properties["height_cm"]["unit"] == "cm"
     assert properties["sleep_quality"]["maximum"] == 5
+
+
+def test_half_a_blood_pressure_reading_is_refused_with_a_type_the_page_can_translate(client):
+    values = {name: value for name, value in HEALTHY_VALUES.items() if name != "diastolic_mmhg"}
+
+    response = client.post("/api/assessments", json=values)
+
+    assert response.status_code == 422
+    assert [detail["type"] for detail in response.json()["detail"]] == ["blood_pressure_incomplete"]
+
+
+def test_the_schema_gives_each_metric_an_example_that_the_model_accepts(client):
+    properties = client.get("/api/metrics-schema").json()["properties"]
+
+    examples = {name: field["example"] for name, field in properties.items()}
+
+    assert client.post("/api/assessments", json=examples).status_code == 200
