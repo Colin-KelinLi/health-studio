@@ -21,7 +21,7 @@ Tech stack: Python 3.12+ · FastAPI · pydantic · plain JavaScript (no build st
 9. **Instrument as you write.** Log state changes, I/O boundaries and each branch that drops data, for example an indicator with no value. Use a module logger (`logging.getLogger(__name__)`); only `__main__.py` configures logging. Never log a health value or a score.
 10. **Prove the delivered behavior.** Select checks from the requirements first. Report what you observed ([verification](.claude/rules/verification.md)).
 
-**Before you design, write or review code, read [design-review](.claude/rules/design-review.md).**
+**Before you write or change code, follow [write-code](.claude/skills/write-code/SKILL.md).** Before you design or review code, read [design-review](.claude/rules/design-review.md).
 
 ## Repository layout
 
@@ -59,10 +59,11 @@ uv run ruff format .        # Format
 
 ## Reading triggers
 
-Claude Code loads the rules in `.claude/rules/`. Codex does not load them automatically. Read the applicable rule before you start work.
+Claude Code loads the rules in `.claude/rules/` and the skills in `.claude/skills/`. Codex does not load them automatically. Read the applicable rule or skill before you start work.
 
 | When you | Read |
 | --- | --- |
+| Write or change code, tests or the page | [write-code](.claude/skills/write-code/SKILL.md) |
 | Design, write or review code; name something; write a pydantic model | [design-review](.claude/rules/design-review.md) |
 | Add or change an indicator, a score curve, a weight, a level or advice text | [health-scoring](.claude/rules/health-scoring.md) |
 | Write, change or review a test | [testing](.claude/rules/testing.md) |
